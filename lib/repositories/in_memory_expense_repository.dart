@@ -1,27 +1,32 @@
+import '../models/expense_item.dart';
 import 'expense_repository.dart';
 
-/// Implementasi dummy/sementara penyimpanan berbasis memori (In-Memory).
 class InMemoryExpenseRepository implements ExpenseRepository {
-  final Map<String, Expense> _items = {};
+  final List<ExpenseItem> _items = [];
 
   @override
-  Future<List<Expense>> getAll() async {
-    return _items.values.toList();
+  Future<List<ExpenseItem>> getAll() async {
+    final sorted = List<ExpenseItem>.from(_items)
+      ..sort((a, b) => b.tanggal.compareTo(a.tanggal));
+    return List.unmodifiable(sorted);
   }
 
   @override
-  Future<void> add(Expense expense) async {
-    _items[expense.id] = expense;
+  Future<void> add(ExpenseItem item) async {
+    _items.add(item);
   }
 
   @override
-  Future<void> update(Expense expense) async {
-    _items[expense.id] = expense;
+  Future<void> update(ExpenseItem item) async {
+    final index = _items.indexWhere((e) => e.id == item.id);
+    if (index != -1) {
+      _items[index] = item;
+    }
   }
 
   @override
   Future<void> remove(String id) async {
-    _items.remove(id);
+    _items.removeWhere((e) => e.id == id);
   }
 
   @override
